@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPlacementAI — Analytics, ML, DSA Search &amp; Agentic Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('campus_ui_theme_v2');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f4f7fb;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.07) 0px, transparent 45%);
+      color: #0f172a;
+      font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    html.dark body {
+      background-color: #090d16;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.10) 0px, transparent 45%);
+      color: #f1f5f9;
+    }
+    .surface-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      backdrop-filter: blur(10px);
+    }
+    html.dark .surface-card {
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
+    .nav-pill-active {
+      background-color: #4f46e5;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-500/20">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/90 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/25 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                Campus Placement Data Analytics &amp; Mini Search Engine
+              </h1>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                v2.0 Full Suite
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              CSE AIML E &bull; Faculty: <span class="font-semibold text-indigo-600 dark:text-indigo-400">Dr. M Srinivas</span> &bull; DBMS + ML Classification/Regression + DSA Search + Agentic AI
+            </p>
+          </div>
+        </div>
+
+        <!-- Tabs + Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex flex-wrap items-center p-1 rounded-xl bg-slate-100 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 gap-0.5">
+            <button type="button" data-tab="all" onclick="switchSection('all')" class="section-tab nav-pill-active px-2.5 py-1 text-xs font-semibold rounded-lg transition cursor-pointer">All</button>
+            <button type="button" data-tab="analytics" onclick="switchSection('analytics')" class="section-tab px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-400 transition cursor-pointer">Analytics</button>
+            <button type="button" data-tab="dataset" onclick="switchSection('dataset')" class="section-tab px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-400 transition cursor-pointer">Dataset &amp; Quality</button>
+            <button type="button" data-tab="predictor" onclick="switchSection('predictor')" class="section-tab px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-400 transition cursor-pointer">ML &amp; Skill Gap</button>
+            <button type="button" data-tab="search" onclick="switchSection('search')" class="section-tab px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-400 transition cursor-pointer">DSA Search</button>
+            <button type="button" data-tab="sql" onclick="switchSection('sql')" class="section-tab px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-400 transition cursor-pointer">SQL Lab</button>
+            <button type="button" data-tab="ai" onclick="switchSection('ai')" class="section-tab px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-400 transition cursor-pointer">AI &amp; Agent</button>
+            <button type="button" data-tab="logs" onclick="switchSection('logs')" class="section-tab px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-400 transition cursor-pointer">Exports &amp; Logs</button>
+          </div>
+
+          <button id="themeToggleBtn" type="button" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-700 transition cursor-pointer">
+            <span id="themeIcon"></span>
+            <span id="themeLabel">Dark</span>
+          </button>
+
+          <button id="reindexBtn" onclick="rebuildIndex()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer shadow-sm">
+            Rebuild Index
+          </button>
+        </div>
+      </div>
+      <div id="reindexStatus" class="hidden mt-2 text-xs px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"></div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-7">
+    <!-- 1. KPI Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div class="surface-card rounded-2xl p-4 border-t-4 border-t-indigo-500">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Students</span>
+        <div id="kpiDatasetSize" class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums mt-1">--</div>
+        <div id="kpiPlacedCount" class="text-[11px] text-indigo-600 dark:text-indigo-300 font-medium mt-1">-- placed</div>
+      </div>
+
+      <div class="surface-card rounded-2xl p-4 border-t-4 border-t-emerald-500">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Placement Rate</span>
+        <div id="kpiPlacementRate" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-1">--%</div>
+        <div id="kpiAvgSalary" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Avg: -- LPA</div>
+      </div>
+
+      <div class="surface-card rounded-2xl p-4 border-t-4 border-t-sky-500">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Average CGPA</span>
+        <div id="kpiAvgCgpa" class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums mt-1">--</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Scale 0.0 – 10.0</div>
+      </div>
+
+      <div class="surface-card rounded-2xl p-4 border-t-4 border-t-violet-500">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Avg Coding Score</span>
+        <div id="kpiAvgCoding" class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums mt-1">--</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Technical benchmark</div>
+      </div>
+
+      <div class="surface-card rounded-2xl p-4 border-t-4 border-t-teal-500">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">ML Classifier / Reg</span>
+        <div id="kpiMlAcc" class="text-2xl font-extrabold text-teal-600 dark:text-teal-400 tabular-nums mt-1">--%</div>
+        <div id="kpiSalaryR2" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Salary R²: --</div>
+      </div>
+
+      <div class="surface-card rounded-2xl p-4 border-t-4 border-t-amber-500">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">DSA Search Index</span>
+        <div id="kpiIndexDocs" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums mt-1">--</div>
+        <div id="kpiUniqueTerms" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">-- unique terms</div>
+      </div>
+    </section>
+
+    <!-- MODULE 1: ANALYTICS DASHBOARD + GLOBAL FILTERS + CUSTOM DASHBOARD BUILDER -->
+    <section data-section="analytics" class="space-y-5">
+      <!-- Global Filter Bar -->
+      <div class="surface-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Placement Analytics &amp; Global Filters</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Filter all KPIs, 6 report charts, and exports dynamically</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="filterBranch" onchange="loadAnalytics()" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-slate-50 border border-slate-300 text-slate-800 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200">
+            <option value="All">All Branches</option>
+          </select>
+          <select id="filterTier" onchange="loadAnalytics()" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-slate-50 border border-slate-300 text-slate-800 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200">
+            <option value="All">All Tiers</option>
+          </select>
+          <select id="filterStatus" onchange="loadAnalytics()" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-slate-50 border border-slate-300 text-slate-800 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200">
+            <option value="All">All Statuses</option>
+            <option value="Placed">Placed</option>
+            <option value="Not Placed">Not Placed</option>
+          </select>
+          <button type="button" onclick="resetFilters()" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 cursor-pointer">Reset</button>
+          <div class="h-5 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block"></div>
+          <button type="button" onclick="downloadExport('csv')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">CSV</button>
+          <button type="button" onclick="downloadExport('xlsx')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 cursor-pointer">Excel</button>
+          <button type="button" onclick="downloadExport('pdf')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 cursor-pointer">PDF</button>
+        </div>
+      </div>
+
+      <!-- 6 Report Charts Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="surface-card rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3">1. Placement Rate by Branch (%)</h3>
+          <div class="h-60"><canvas id="branchChart"></canvas></div>
+        </div>
+        <div class="surface-card rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3">2. Placement Rate by College Tier (%)</h3>
+          <div class="h-60"><canvas id="tierChart"></canvas></div>
+        </div>
+        <div class="surface-card rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3">3. Company Mix (Placed Offers)</h3>
+          <div class="h-60"><canvas id="companyMixChart"></canvas></div>
+        </div>
+        <div class="surface-card rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3">4. Job Roles Distribution</h3>
+          <div class="h-60"><canvas id="jobRolesChart"></canvas></div>
+        </div>
+        <div class="surface-card rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3">5. Assessment Averages (Placed vs Unplaced)</h3>
+          <div class="h-60"><canvas id="assessmentChart"></canvas></div>
+        </div>
+        <div class="surface-card rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3">6. Salary LPA Distribution Histogram</h3>
+          <div class="h-60"><canvas id="salaryHistChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Custom Dashboard Builder + Top Companies & ML Evaluation -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Custom Dashboard Builder -->
+        <div class="lg:col-span-7 surface-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Custom Dashboard Builder</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pick any X dimension, Y metric, and chart type to render dynamically</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">X-Axis Dimension</label>
+              <select id="cbXDim" onchange="renderCustomChart()" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700">
+                <option value="branch">Branch</option>
+                <option value="college_tier">College Tier</option>
+                <option value="company_type">Company Type</option>
+                <option value="job_role">Job Role</option>
+                <option value="workex">Work Experience</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Y-Axis Metric</label>
+              <select id="cbYMetric" onchange="renderCustomChart()" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700">
+                <option value="avg_salary_lpa">Avg Salary (LPA)</option>
+                <option value="placement_rate">Placement Rate (%)</option>
+                <option value="avg_cgpa">Average CGPA</option>
+                <option value="avg_coding_score">Avg Coding Score</option>
+                <option value="count">Student Count</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Chart Type</label>
+              <select id="cbChartType" onchange="renderCustomChart()" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700">
+                <option value="bar">Bar</option>
+                <option value="line">Line</option>
+                <option value="doughnut">Doughnut</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button type="button" onclick="renderCustomChart()" class="w-full px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">Render Chart</button>
+            </div>
+          </div>
+          <div class="h-64"><canvas id="customBuilderChart"></canvas></div>
+        </div>
+
+        <!-- Top Companies + ML Regression/Classification Card -->
+        <div class="lg:col-span-5 surface-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-2">Top Recruiting Companies</h3>
+            <div class="overflow-x-auto scrollbar-thin max-h-56">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                    <th class="py-1.5 pr-2">Company</th>
+                    <th class="py-1.5 px-2 text-right">Hires</th>
+                    <th class="py-1.5 pl-2 text-right">Avg LPA</th>
+                  </tr>
+                </thead>
+                <tbody id="companiesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-700 dark:text-slate-200">ML Evaluation Summary</span>
+              <span id="mlRegressionStats" class="font-mono text-[11px] text-indigo-600 dark:text-indigo-300">--</span>
+            </div>
+            <div id="confusionGrid" class="grid grid-cols-4 gap-1.5 text-center text-[11px] font-mono"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: DATASET MANAGEMENT & DATA QUALITY -->
+    <section data-section="dataset" class="surface-card rounded-2xl p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Dataset Management, Versioning &amp; Data Quality Engine</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Upload CSV datasets with automatic column mapping, transactional versioning, and IQR outlier inspection</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="/api/quality/report?format=csv" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200">Download Quality CSV</a>
+          <a href="/api/quality/report?format=json" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200">Quality JSON</a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Upload & Mapping + Versions -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">CSV Upload &amp; Column Mapping</h3>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="file" id="csvFileInput" accept=".csv" class="flex-1 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-semibold hover:file:bg-indigo-100" />
+              <button type="button" onclick="previewCsv()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">Preview</button>
+              <button type="button" onclick="importCsv()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">Import Version</button>
+            </div>
+            <div id="csvUploadMsg" class="hidden text-xs p-2.5 rounded-lg"></div>
+            <div id="csvMappingBox" class="hidden space-y-2">
+              <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Auto-Detected Column Mapping (editable):</p>
+              <div id="csvMappingGrid" class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto scrollbar-thin pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Stored Versions -->
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-2">Import History &amp; Versions</h3>
+            <div class="overflow-x-auto scrollbar-thin rounded-xl border border-slate-200 dark:border-slate-800 max-h-52">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300">
+                  <tr>
+                    <th class="px-3 py-2">Ver</th>
+                    <th class="px-3 py-2">Source</th>
+                    <th class="px-3 py-2 text-right">Rows</th>
+                    <th class="px-3 py-2 text-right">Quality</th>
+                    <th class="px-3 py-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="versionsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quality Score & IQR Outliers -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Rule-Based Quality Score</h3>
+                <p id="qualityCountsMeta" class="text-xs text-slate-500">-- rows &bull; -- duplicates</p>
+              </div>
+              <div class="text-right">
+                <span id="qualityScoreBadge" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">--/100</span>
+                <div id="qualityGradeLabel" class="text-[11px] font-semibold text-slate-500">--</div>
+              </div>
+            </div>
+            <div id="qualityChecklist" class="flex flex-wrap gap-1.5"></div>
+            <div id="qualityWarnings" class="text-[11px] text-amber-700 dark:text-amber-300 space-y-1"></div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-2">IQR Outlier Review (Retained Without Deletion)</h3>
+            <div class="overflow-x-auto scrollbar-thin rounded-xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300">
+                  <tr>
+                    <th class="px-3 py-2">Column</th>
+                    <th class="px-3 py-2 text-right">Q1 / Q3</th>
+                    <th class="px-3 py-2 text-right">IQR Bounds</th>
+                    <th class="px-3 py-2 text-right">Outliers</th>
+                  </tr>
+                </thead>
+                <tbody id="iqrTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 3 & 4: ML PREDICTOR (CLASSIFICATION + SALARY REGRESSION) & SKILL GAP ANALYZER -->
+    <section data-section="predictor" class="surface-card rounded-2xl p-6 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">ML Placement + Salary LPA Predictor &amp; Skill Gap Analyzer</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Predict placement outcome, estimated CTC (LPA), and role benchmark skill gaps simultaneously</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="applyPreset('strong')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-pointer">Strong Profile</button>
+          <button type="button" onclick="applyPreset('borderline')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 cursor-pointer">Borderline Profile</button>
+        </div>
+      </div>
+
+      <form id="predictForm" onsubmit="runPredictAndGap(event)" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">CGPA (0–10)</label>
+          <input type="number" step="0.05" min="0" max="10" id="p_cgpa" value="8.3" required class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Coding Score</label>
+          <input type="number" step="1" min="0" max="100" id="p_coding" value="84" required class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Communication</label>
+          <input type="number" step="1" min="0" max="100" id="p_comm" value="78" required class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Aptitude Score</label>
+          <input type="number" step="1" min="0" max="100" id="p_apt" value="80" required class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Resume Score</label>
+          <input type="number" step="1" min="0" max="100" id="p_resume" value="81" required class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Backlogs</label>
+          <input type="number" step="1" min="0" max="10" id="p_backlogs" value="0" required class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Internships</label>
+          <input type="number" step="1" min="0" max="10" id="p_internships" value="2" required class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Projects</label>
+          <input type="number" step="1" min="0" max="15" id="p_projects" value="4" required class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Branch</label>
+          <select id="p_branch" class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700">
+            <option value="CSE">CSE</option>
+            <option value="IT">IT</option>
+            <option value="ECE">ECE</option>
+            <option value="EEE">EEE</option>
+            <option value="MECH">MECH</option>
+            <option value="CIVIL">CIVIL</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">College Tier</label>
+          <select id="p_tier" class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700">
+            <option value="Tier 1">Tier 1</option>
+            <option value="Tier 2" selected>Tier 2</option>
+            <option value="Tier 3">Tier 3</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Target Role</label>
+          <select id="p_role" class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700">
+            <option value="Software Engineer">Software Engineer</option>
+            <option value="Data Scientist">Data Scientist</option>
+            <option value="Data Analyst">Data Analyst</option>
+            <option value="Web Developer">Web Developer</option>
+            <option value="ML Engineer">ML Engineer</option>
+            <option value="Cloud Engineer">Cloud Engineer</option>
+            <option value="Business Analyst">Business Analyst</option>
+            <option value="QA Automation Engineer">QA Automation Engineer</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Candidate Skills</label>
+          <input type="text" id="p_skills" value="Python, SQL, DSA, Git" class="w-full px-2.5 py-1.5 text-sm rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700" />
+        </div>
+
+        <div class="col-span-2 sm:col-span-4 lg:col-span-6 pt-1">
+          <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer shadow-sm">
+            Predict Placement, Salary LPA &amp; Analyze Skill Gap
+          </button>
+        </div>
+      </form>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Prediction Output -->
+        <div class="lg:col-span-5 rounded-2xl bg-gradient-to-br from-slate-50 to-indigo-50/60 dark:from-slate-900 dark:to-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex items-center gap-5">
+          <div class="relative h-24 w-24 shrink-0">
+            <svg class="h-24 w-24 -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="10" class="text-slate-200 dark:text-slate-800" />
+              <circle id="predGaugeArc" cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="text-indigo-600 transition-all duration-500" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="predProbText" class="text-lg font-extrabold tabular-nums">--%</span>
+              <span class="text-[10px] uppercase text-slate-400">Placed</span>
+            </div>
+          </div>
+          <div class="flex-1 space-y-2">
+            <div id="predBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">Awaiting</div>
+            <div>
+              <div class="text-xs text-slate-500">Estimated Salary Package</div>
+              <div id="predSalaryLpa" class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">-- LPA</div>
+              <div id="predSalaryRange" class="text-[11px] text-slate-500">Range: --</div>
+            </div>
+            <div id="predMeta" class="text-[11px] text-slate-500">--</div>
+          </div>
+        </div>
+
+        <!-- Skill Gap Output -->
+        <div class="lg:col-span-7 rounded-2xl bg-slate-50/90 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Role Benchmark Skill Gap Analysis</h3>
+              <p id="gapScopeLabel" class="text-xs text-slate-500">--</p>
+            </div>
+            <span id="gapReadinessBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Readiness: --/100</span>
+          </div>
+          <div id="gapSkillsRow" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+          <div id="gapMetricsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+          <ul id="gapActionsList" class="space-y-1 text-xs text-slate-700 dark:text-slate-300"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 5: DSA MINI SEARCH ENGINE -->
+    <section data-section="search" class="surface-card rounded-2xl p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Mini Search Engine Workbench (DSA I &amp; II)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Inverted Index TF-IDF vs. Simple Keyword Match with branch, tier &amp; placement status filters</p>
+        </div>
+        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 text-xs font-medium cursor-pointer">
+          <input type="checkbox" id="stopwordToggle" onchange="runSearch()" class="rounded border-slate-300 text-indigo-600" />
+          Filter Stopwords
+        </label>
+      </div>
+
+      <form onsubmit="runSearch(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+        <input type="text" id="searchInput" value="python machine learning amazon" placeholder="Search skills, companies, student ID, roles..." class="sm:col-span-6 px-4 py-2 text-sm rounded-xl bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700" />
+        <select id="searchBranch" onchange="runSearch()" class="sm:col-span-2 px-2.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700">
+          <option value="All">All Branches</option>
+          <option value="CSE">CSE</option><option value="IT">IT</option><option value="ECE">ECE</option><option value="EEE">EEE</option><option value="MECH">MECH</option><option value="CIVIL">CIVIL</option>
+        </select>
+        <select id="searchTier" onchange="runSearch()" class="sm:col-span-2 px-2.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700">
+          <option value="All">All Tiers</option>
+          <option value="Tier 1">Tier 1</option><option value="Tier 2">Tier 2</option><option value="Tier 3">Tier 3</option>
+        </select>
+        <button type="submit" class="sm:col-span-2 px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">Search</button>
+      </form>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="quickSearch('python machine learning')" class="text-xs px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer">python machine learning</button>
+          <button type="button" onclick="quickSearch('amazon software engineer dsa')" class="text-xs px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer">amazon software engineer dsa</button>
+          <button type="button" onclick="quickSearch('deloitte tableau analyst')" class="text-xs px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer">deloitte tableau analyst</button>
+          <button type="button" onclick="quickSearch('aws kubernetes cloud')" class="text-xs px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer">aws kubernetes cloud</button>
+        </div>
+        <div id="tokenPills" class="flex flex-wrap items-center gap-1 text-[11px]"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="rounded-2xl bg-slate-50/90 border border-indigo-200 dark:bg-slate-900/70 dark:border-indigo-500/30 p-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-indigo-700 dark:text-indigo-300">TF-IDF Ranking (DSA II)</h3>
+              <p class="text-[11px] font-mono text-slate-500">tf = raw_tf / doc_len &bull; idf = log((N+1)/(df+1)) + 1</p>
+            </div>
+            <div class="text-right text-xs">
+              <div id="tfidfHits" class="font-bold">0 hits</div>
+              <div id="tfidfLatency" class="text-emerald-600 font-mono text-[11px]">0 ms</div>
+            </div>
+          </div>
+          <div id="tfidfResults" class="space-y-2.5 max-h-96 overflow-y-auto scrollbar-thin pr-1"></div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50/90 border border-amber-200 dark:bg-slate-900/70 dark:border-amber-500/30 p-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-amber-700 dark:text-amber-300">Simple Keyword Match (DSA I)</h3>
+              <p class="text-[11px] text-slate-500">Distinct matched terms + raw occurrences</p>
+            </div>
+            <div class="text-right text-xs">
+              <div id="kwHits" class="font-bold">0 hits</div>
+              <div id="kwLatency" class="text-emerald-600 font-mono text-[11px]">0 ms</div>
+            </div>
+          </div>
+          <div id="kwResults" class="space-y-2.5 max-h-96 overflow-y-auto scrollbar-thin pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 6: READ-ONLY SQL LAB -->
+    <section data-section="sql" class="surface-card rounded-2xl p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Read-Only SQL Lab (DBMS)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Query <code class="font-mono text-indigo-600">students</code>, <code class="font-mono text-indigo-600">placements</code>, <code class="font-mono text-indigo-600">student_documents</code>, and <code class="font-mono text-indigo-600">import_versions</code> safely via <code class="font-mono">?mode=ro</code></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="setSampleSQL('companies')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 cursor-pointer">Top Companies</button>
+          <button type="button" onclick="setSampleSQL('branch_tier')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 cursor-pointer">Branch &times; Tier</button>
+          <button type="button" onclick="setSampleSQL('outliers')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 cursor-pointer">Top Packages (LPA)</button>
+        </div>
+      </div>
+
+      <textarea id="sqlInput" rows="3" class="w-full p-3 text-xs sm:text-sm font-mono rounded-xl bg-slate-50 border border-slate-300 dark:bg-slate-950 dark:border-slate-700 dark:text-emerald-300">SELECT s.branch, s.college_tier, COUNT(*) AS total,
+  SUM(p.placed) AS placed, ROUND(AVG(CASE WHEN p.placed=1 THEN p.salary_lpa END), 2) AS avg_lpa
+FROM students s JOIN placements p ON p.sl_no = s.sl_no
+GROUP BY s.branch, s.college_tier ORDER BY avg_lpa DESC LIMIT 12;</textarea>
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="executeSQL()" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">Run Read-Only SQL</button>
+        <span id="sqlRowMeta" class="text-xs text-slate-500"></span>
+      </div>
+      <div id="sqlError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs"></div>
+      <div class="overflow-x-auto scrollbar-thin rounded-xl border border-slate-200 dark:border-slate-800 max-h-64">
+        <table class="w-full text-left text-xs">
+          <thead id="sqlTableHead" class="bg-slate-100 dark:bg-slate-900 sticky top-0"></thead>
+          <tbody id="sqlTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MODULE 7: HUGGING FACE AI ASSISTANT & AGENTIC AI WORKSPACE -->
+    <section data-section="ai" class="surface-card rounded-2xl p-6 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Hugging Face AI Assistant &amp; Agentic AI Workspace</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Configure optional Hugging Face API token/model, or run with automatic deterministic offline fallback</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="password" id="hfTokenInput" placeholder="Optional HF_API_TOKEN" class="px-3 py-1.5 text-xs rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700 w-44" />
+          <input type="text" id="hfModelInput" value="Qwen/Qwen2.5-7B-Instruct" placeholder="HF Model" class="px-3 py-1.5 text-xs rounded-lg bg-slate-50 border border-slate-300 dark:bg-slate-900 dark:border-slate-700 w-48" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- AI Assistant Chat -->
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">AI Placement Assistant</h3>
+            <span id="aiProviderBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Ready</span>
+          </div>
+          <div id="aiChatOutput" class="min-h-[140px] max-h-60 overflow-y-auto scrollbar-thin p-3 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+            Ask about branch placement rates, college tiers, top recruiters, or ML accuracy/R².
+          </div>
+          <form onsubmit="sendAiChat(event)" class="flex gap-2">
+            <input type="text" id="aiChatInput" value="Compare CSE vs IT placement rate and ML model accuracy" class="flex-1 px-3 py-2 text-xs rounded-lg bg-white border border-slate-300 dark:bg-slate-950 dark:border-slate-700" />
+            <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">Ask AI</button>
+          </form>
+        </div>
+
+        <!-- Agentic AI Workspace -->
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Agentic Tool Execution Workspace</h3>
+            <span id="agentProviderBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">5 Tools Armed</span>
+          </div>
+          <form onsubmit="runAgentTask(event)" class="flex gap-2">
+            <input type="text" id="agentGoalInput" value="Predict placement and analyze skill gap for CSE Tier 2 student with CGPA 7.4 and coding score 62, plus find top Python candidates" class="flex-1 px-3 py-2 text-xs rounded-lg bg-white border border-slate-300 dark:bg-slate-950 dark:border-slate-700" />
+            <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Run Agent</button>
+          </form>
+          <div id="agentTraceBox" class="space-y-2 max-h-44 overflow-y-auto scrollbar-thin"></div>
+          <div id="agentFinalBox" class="p-3 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 whitespace-pre-line">
+            Run an agent task to inspect live tool calls and synthesized findings.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 8: EXPORTS & SYSTEM AUDIT LOGS -->
+    <section data-section="logs" class="surface-card rounded-2xl p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Report Exports &amp; System Audit Logs</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Export filtered summary reports and monitor dataset imports, ML trainings, searches, and agent runs</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="downloadExport('csv')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Export CSV</button>
+          <button type="button" onclick="downloadExport('xlsx')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white cursor-pointer">Export Excel (.xlsx)</button>
+          <button type="button" onclick="downloadExport('pdf')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Export PDF</button>
+          <button type="button" onclick="loadSystemLogs()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 dark:bg-slate-800 dark:text-slate-200 cursor-pointer">Refresh Logs</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto scrollbar-thin rounded-xl border border-slate-200 dark:border-slate-800 max-h-64">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 sticky top-0">
+            <tr>
+              <th class="px-3 py-2">Timestamp</th>
+              <th class="px-3 py-2">Category</th>
+              <th class="px-3 py-2">Action</th>
+              <th class="px-3 py-2">Details</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SAMPLE_SQL = {
+      companies: `SELECT p.company_name, p.company_type, COUNT(*) AS hires, ROUND(AVG(p.salary_lpa), 2) AS avg_lpa
+FROM placements p WHERE p.placed = 1 GROUP BY p.company_name, p.company_type ORDER BY hires DESC LIMIT 10;`,
+      branch_tier: `SELECT s.branch, s.college_tier, COUNT(*) AS total,
+  SUM(p.placed) AS placed, ROUND(100.0 * SUM(p.placed) / COUNT(*), 2) AS rate_pct,
+  ROUND(AVG(CASE WHEN p.placed=1 THEN p.salary_lpa END), 2) AS avg_lpa
+FROM students s JOIN placements p ON p.sl_no = s.sl_no
+GROUP BY s.branch, s.college_tier ORDER BY rate_pct DESC;`,
+      outliers: `SELECT s.student_id, s.branch, s.college_tier, s.cgpa, s.coding_score, p.company_name, p.salary_lpa
+FROM students s JOIN placements p ON p.sl_no = s.sl_no
+WHERE p.placed = 1 ORDER BY p.salary_lpa DESC LIMIT 12;`
+    };
+
+    const charts = {};
+    let cachedAnalyticsData = null;
+    let previewMappingState = null;
+
+    function switchSection(tab) {
+      document.querySelectorAll('.section-tab').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('nav-pill-active', active);
+      });
+      document.querySelectorAll('[data-section]').forEach(sec => {
+        sec.classList.toggle('hidden', tab !== 'all' && sec.dataset.section !== tab);
+      });
+    }
+
+    function isDarkTheme() { return document.documentElement.classList.contains('dark'); }
+
+    function updateThemeButton() {
+      const dark = isDarkTheme();
+      document.getElementById('themeIcon').innerHTML = dark
+        ? `<svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`
+        : `<svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>`;
+      document.getElementById('themeLabel').textContent = dark ? 'Light' : 'Dark';
+    }
+
+    function getPalette() {
+      return isDarkTheme()
+        ? { tick: '#94a3b8', label: '#cbd5e1', grid: 'rgba(51,65,85,0.35)' }
+        : { tick: '#475569', label: '#334155', grid: 'rgba(148,163,184,0.28)' };
+    }
+
+    function toggleTheme() {
+      const nextDark = !isDarkTheme();
+      document.documentElement.classList.toggle('dark', nextDark);
+      try { localStorage.setItem('campus_ui_theme_v2', nextDark ? 'dark' : 'light'); } catch (e) {}
+      updateThemeButton();
+      if (cachedAnalyticsData) renderAllAnalyticsCharts(cachedAnalyticsData.sql);
+      renderCustomChart();
+    }
+
+    function upsertChart(id, config) {
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id).getContext('2d'), config);
+    }
+
+    function getFilterQueryString() {
+      const branch = document.getElementById('filterBranch').value || 'All';
+      const tier = document.getElementById('filterTier').value || 'All';
+      const status = document.getElementById('filterStatus').value || 'All';
+      return `branch=${encodeURIComponent(branch)}&college_tier=${encodeURIComponent(tier)}&status=${encodeURIComponent(status)}`;
+    }
+
+    function resetFilters() {
+      document.getElementById('filterBranch').value = 'All';
+      document.getElementById('filterTier').value = 'All';
+      document.getElementById('filterStatus').value = 'All';
+      loadAnalytics();
+    }
+
+    function populateFilterOptions(filters) {
+      const bSel = document.getElementById('filterBranch');
+      const tSel = document.getElementById('filterTier');
+      const curB = bSel.value;
+      const curT = tSel.value;
+      bSel.innerHTML = `<option value="All">All Branches</option>` + (filters.available_branches || []).map(b => `<option value="${b}">${b}</option>`).join('');
+      tSel.innerHTML = `<option value="All">All Tiers</option>` + (filters.available_tiers || []).map(t => `<option value="${t}">${t}</option>`).join('');
+      if ([...bSel.options].some(o => o.value === curB)) bSel.value = curB;
+      if ([...tSel.options].some(o => o.value === curT)) tSel.value = curT;
+    }
+
+    async function loadAnalytics() {
+      const res = await fetch(`/api/analytics?${getFilterQueryString()}`);
+      const data = await res.json();
+      cachedAnalyticsData = data;
+      const { sql, ml, search_index } = data;
+      const s = sql.summary;
+      const salReg = ml.salary_regression || {};
+
+      populateFilterOptions(sql.filters);
+
+      document.getElementById('kpiDatasetSize').textContent = (s.total_students || 0).toLocaleString();
+      document.getElementById('kpiPlacedCount').textContent = `${(s.placed_count || 0).toLocaleString()} placed`;
+      document.getElementById('kpiPlacementRate').textContent = `${s.placement_rate ?? 0}%`;
+      document.getElementById('kpiAvgSalary').textContent = `Avg: ${s.avg_salary_lpa ?? '--'} LPA`;
+      document.getElementById('kpiAvgCgpa').textContent = s.avg_cgpa ?? '--';
+      document.getElementById('kpiAvgCoding').textContent = s.avg_coding_score ?? '--';
+      document.getElementById('kpiMlAcc').textContent = `${ml.accuracy}%`;
+      document.getElementById('kpiSalaryR2').textContent = `Salary R²: ${salReg.r2 ?? '--'}`;
+      document.getElementById('kpiIndexDocs').textContent = (search_index.total_docs || 0).toLocaleString();
+      document.getElementById('kpiUniqueTerms').textContent = `${(search_index.unique_terms || 0).toLocaleString()} terms`;
+
+      renderAllAnalyticsCharts(sql);
+      renderCustomChart();
+
+      document.getElementById('companiesTableBody').innerHTML = (sql.top_companies || []).map(c => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="py-1.5 pr-2 font-semibold">${c.company}</td>
+          <td class="py-1.5 px-2 text-right tabular-nums">${c.hires}</td>
+          <td class="py-1.5 pl-2 text-right text-emerald-600 dark:text-emerald-300 font-medium tabular-nums">${c.avg_salary_lpa} LPA</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('mlRegressionStats').textContent =
+        `LR Base: ${ml.baseline_accuracy}% | MAE: ${salReg.mae_lpa} LPA | RMSE: ${salReg.rmse_lpa} LPA`;
+
+      const m = ml.confusion_matrix.matrix;
+      document.getElementById('confusionGrid').innerHTML = `
+        <div class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold">TN: ${m[0][0]}</div>
+        <div class="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 font-semibold">FP: ${m[0][1]}</div>
+        <div class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-700 font-semibold">FN: ${m[1][0]}</div>
+        <div class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 font-semibold">TP: ${m[1][1]}</div>
+      `;
+    }
+
+    function renderAllAnalyticsCharts(sql) {
+      const pal = getPalette();
+
+      upsertChart('branchChart', {
+        type: 'bar',
+        data: {
+          labels: sql.by_branch.map(r => r.label),
+          datasets: [{ label: 'Placement %', data: sql.by_branch.map(r => r.placement_rate), backgroundColor: 'rgba(79,70,229,0.82)', borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: pal.tick }, grid: { display: false } }, y: { ticks: { color: pal.tick }, grid: { color: pal.grid }, min: 0, max: 100 } } }
+      });
+
+      upsertChart('tierChart', {
+        type: 'bar',
+        data: {
+          labels: sql.by_tier.map(r => r.label),
+          datasets: [{ label: 'Placement %', data: sql.by_tier.map(r => r.placement_rate), backgroundColor: ['rgba(16,185,129,0.85)', 'rgba(14,165,233,0.85)', 'rgba(245,158,11,0.85)'], borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: pal.tick }, grid: { display: false } }, y: { ticks: { color: pal.tick }, grid: { color: pal.grid }, min: 0, max: 100 } } }
+      });
+
+      upsertChart('companyMixChart', {
+        type: 'doughnut',
+        data: {
+          labels: sql.company_mix.map(c => c.label),
+          datasets: [{ data: sql.company_mix.map(c => c.count), backgroundColor: ['#4f46e5', '#10b981', '#0ea5e9', '#f59e0b'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: pal.label, font: { size: 11 } } } } }
+      });
+
+      upsertChart('jobRolesChart', {
+        type: 'bar',
+        data: {
+          labels: sql.job_roles.map(r => r.label),
+          datasets: [{ label: 'Placed', data: sql.job_roles.map(r => r.placed), backgroundColor: 'rgba(139,92,246,0.82)', borderRadius: 5 }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: pal.tick }, grid: { color: pal.grid } }, y: { ticks: { color: pal.label, font: { size: 10 } }, grid: { display: false } } } }
+      });
+
+      upsertChart('assessmentChart', {
+        type: 'bar',
+        data: {
+          labels: sql.assessment_averages.map(a => a.label),
+          datasets: [
+            { label: 'Placed', data: sql.assessment_averages.map(a => a.placed_mean), backgroundColor: 'rgba(16,185,129,0.85)', borderRadius: 5 },
+            { label: 'Unplaced', data: sql.assessment_averages.map(a => a.unplaced_mean), backgroundColor: 'rgba(244,63,94,0.65)', borderRadius: 5 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: pal.label, font: { size: 11 } } } }, scales: { x: { ticks: { color: pal.tick, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: pal.tick }, grid: { color: pal.grid }, beginAtZero: true } } }
+      });
+
+      upsertChart('salaryHistChart', {
+        type: 'bar',
+        data: {
+          labels: sql.salary_histogram.map(b => b.label),
+          datasets: [{ label: 'Students', data: sql.salary_histogram.map(b => b.count), backgroundColor: 'rgba(14,165,233,0.82)', borderRadius: 5 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: pal.tick, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: pal.tick }, grid: { color: pal.grid }, beginAtZero: true } } }
+      });
+    }
+
+    async function renderCustomChart() {
+      const xDim = document.getElementById('cbXDim').value;
+      const yMetric = document.getElementById('cbYMetric').value;
+      const cType = document.getElementById('cbChartType').value;
+      const res = await fetch(`/api/analytics/custom?x_dim=${xDim}&y_metric=${yMetric}&${getFilterQueryString()}`);
+      const data = await res.json();
+      const pal = getPalette();
+
+      const colors = ['#4f46e5', '#10b981', '#0ea5e9', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316'];
+      upsertChart('customBuilderChart', {
+        type: cType,
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: `${yMetric} by ${xDim}`,
+            data: data.values,
+            backgroundColor: cType === 'line' ? 'rgba(79,70,229,0.2)' : colors,
+            borderColor: '#4f46e5',
+            fill: cType === 'line',
+            tension: 0.3,
+            borderRadius: cType === 'bar' ? 6 : 0,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: cType === 'doughnut', labels: { color: pal.label } } },
+          scales: cType === 'doughnut' ? {} : {
+            x: { ticks: { color: pal.tick }, grid: { display: false } },
+            y: { ticks: { color: pal.tick }, grid: { color: pal.grid }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    // Dataset Management & Quality
+    async function loadQualityAndVersions() {
+      const [qRes, vRes] = await Promise.all([fetch('/api/quality'), fetch('/api/dataset/versions')]);
+      const q = await qRes.json();
+      const v = await vRes.json();
+
+      document.getElementById('qualityScoreBadge').textContent = `${q.quality_score}/100`;
+      document.getElementById('qualityGradeLabel').textContent = q.grade;
+      document.getElementById('qualityCountsMeta').textContent = `${q.total_rows.toLocaleString()} rows • ${q.duplicate_rows} dup rows • ${q.duplicate_student_ids} dup IDs`;
+
+      document.getElementById('qualityChecklist').innerHTML = (q.checklist || []).map(c => `
+        <span class="px-2 py-0.5 rounded-md text-[11px] font-medium ${c.passed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
+          ${c.passed ? '✓' : '✗'} ${c.check}
+        </span>
+      `).join('');
+
+      document.getElementById('qualityWarnings').innerHTML = (q.warnings || []).map(w => `<div>⚠ ${w}</div>`).join('');
+
+      document.getElementById('iqrTableBody').innerHTML = (q.iqr_outliers || []).map(o => `
+        <tr>
+          <td class="px-3 py-1.5 font-mono font-semibold">${o.column}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">${o.q1} / ${o.q3}</td>
+          <td class="px-3 py-1.5 text-right font-mono text-[11px]">[${o.lower_bound}, ${o.upper_bound}]</td>
+          <td class="px-3 py-1.5 text-right font-semibold ${o.outlier_count > 0 ? 'text-amber-600' : 'text-emerald-600'}">${o.outlier_count} (${o.outlier_pct}%)</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('versionsTableBody').innerHTML = (v.versions || []).map(ver => `
+        <tr>
+          <td class="px-3 py-1.5 font-mono">#${ver.version_id}</td>
+          <td class="px-3 py-1.5 truncate max-w-[140px]">${ver.filename}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">${ver.row_count.toLocaleString()}</td>
+          <td class="px-3 py-1.5 text-right">${ver.quality_score}</td>
+          <td class="px-3 py-1.5 text-right">
+            ${ver.is_active
+              ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold text-[10px]">Active</span>'
+              : `<button type="button" onclick="activateVersion(${ver.version_id})" class="px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-[10px] cursor-pointer">Activate</button>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function previewCsv() {
+      const file = document.getElementById('csvFileInput').files[0];
+      const msg = document.getElementById('csvUploadMsg');
+      if (!file) { alert('Choose a .csv file first.'); return; }
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/dataset/preview', { method: 'POST', body: fd });
+      const data = await res.json();
+      msg.classList.remove('hidden');
+      if (!res.ok) {
+        msg.className = 'text-xs p-2.5 rounded-lg bg-rose-50 text-rose-700';
+        msg.textContent = data.detail || 'Preview failed.';
+        return;
+      }
+      previewMappingState = data.suggested_mapping;
+      msg.className = 'text-xs p-2.5 rounded-lg bg-indigo-50 text-indigo-700';
+      msg.textContent = `Previewed ${data.filename}: ${data.row_count} rows, ${data.col_count} columns detected.`;
+
+      const box = document.getElementById('csvMappingBox');
+      box.classList.remove('hidden');
+      const cols = ['', ...data.detected_columns];
+      document.getElementById('csvMappingGrid').innerHTML = Object.entries(previewMappingState).map(([canon, det]) => `
+        <label class="flex items-center justify-between gap-1 text-[11px] bg-white dark:bg-slate-950 p-1.5 rounded border border-slate-200 dark:border-slate-800">
+          <span class="font-mono text-slate-600 truncate">${canon}</span>
+          <select onchange="previewMappingState['${canon}'] = this.value || null" class="text-[11px] rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 max-w-[110px]">
+            ${cols.map(c => `<option value="${c}" ${c === (det || '') ? 'selected' : ''}>${c || '-- auto --'}</option>`).join('')}
+          </select>
+        </label>
+      `).join('');
+    }
+
+    async function importCsv() {
+      const file = document.getElementById('csvFileInput').files[0];
+      const msg = document.getElementById('csvUploadMsg');
+      if (!file) { alert('Choose a .csv file first.'); return; }
+      const fd = new FormData();
+      fd.append('file', file);
+      if (previewMappingState) fd.append('mapping', JSON.stringify(previewMappingState));
+      const res = await fetch('/api/dataset/import', { method: 'POST', body: fd });
+      const data = await res.json();
+      msg.classList.remove('hidden');
+      if (!res.ok) {
+        msg.className = 'text-xs p-2.5 rounded-lg bg-rose-50 text-rose-700';
+        msg.textContent = data.detail || 'Import failed.';
+        return;
+      }
+      msg.className = 'text-xs p-2.5 rounded-lg bg-emerald-50 text-emerald-700';
+      msg.textContent = `Imported v${data.version_id} (${data.rows} rows, ML acc ${data.ml_accuracy}%).`;
+      await Promise.all([loadAnalytics(), loadQualityAndVersions(), runSearch(), loadSystemLogs()]);
+    }
+
+    async function activateVersion(versionId) {
+      await fetch(`/api/dataset/activate/${versionId}`, { method: 'POST' });
+      await Promise.all([loadAnalytics(), loadQualityAndVersions(), runSearch(), loadSystemLogs()]);
+    }
+
+    // Predictor + Skill Gap
+    function applyPreset(kind) {
+      if (kind === 'strong') {
+        document.getElementById('p_cgpa').value = 8.6;
+        document.getElementById('p_coding').value = 88;
+        document.getElementById('p_comm').value = 82;
+        document.getElementById('p_apt').value = 84;
+        document.getElementById('p_resume').value = 85;
+        document.getElementById('p_backlogs').value = 0;
+        document.getElementById('p_internships').value = 2;
+        document.getElementById('p_projects').value = 4;
+        document.getElementById('p_branch').value = 'CSE';
+        document.getElementById('p_tier').value = 'Tier 1';
+        document.getElementById('p_skills').value = 'Python, Java, DSA, SQL, Git';
+      } else {
+        document.getElementById('p_cgpa').value = 6.2;
+        document.getElementById('p_coding').value = 48;
+        document.getElementById('p_comm').value = 55;
+        document.getElementById('p_apt').value = 52;
+        document.getElementById('p_resume').value = 54;
+        document.getElementById('p_backlogs').value = 2;
+        document.getElementById('p_internships').value = 0;
+        document.getElementById('p_projects').value = 1;
+        document.getElementById('p_branch').value = 'MECH';
+        document.getElementById('p_tier').value = 'Tier 3';
+        document.getElementById('p_skills').value = 'Excel';
+      }
+      runPredictAndGap();
+    }
+
+    async function runPredictAndGap(e) {
+      if (e) e.preventDefault();
+      const cgpa = parseFloat(document.getElementById('p_cgpa').value);
+      const coding = parseFloat(document.getElementById('p_coding').value);
+      const comm = parseFloat(document.getElementById('p_comm').value);
+      const apt = parseFloat(document.getElementById('p_apt').value);
+      const resume = parseFloat(document.getElementById('p_resume').value);
+      const backlogs = parseInt(document.getElementById('p_backlogs').value, 10);
+      const internships = parseInt(document.getElementById('p_internships').value, 10);
+      const projects = parseInt(document.getElementById('p_projects').value, 10);
+      const branch = document.getElementById('p_branch').value;
+      const tier = document.getElementById('p_tier').value;
+      const role = document.getElementById('p_role').value;
+      const skills = document.getElementById('p_skills').value;
+
+      const [predRes, gapRes] = await Promise.all([
+        fetch('/api/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cgpa, coding_score: coding, communication_score: comm, aptitude_score: apt,
+            resume_score: resume, backlogs, internships, projects, branch, college_tier: tier,
+            workex: internships >= 2 ? 'Yes' : 'No',
+          }),
+        }),
+        fetch('/api/skill-gap', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cgpa, coding_score: coding, communication_score: comm, aptitude_score: apt,
+            resume_score: resume, backlogs, internships, projects, branch, job_role: role, skills,
+          }),
+        }),
+      ]);
+
+      const pred = await predRes.json();
+      const gap = await gapRes.json();
+
+      const badge = document.getElementById('predBadge');
+      const arc = document.getElementById('predGaugeArc');
+      const circumference = 2 * Math.PI * 42;
+      arc.style.strokeDashoffset = circumference - (Math.min(100, Math.max(0, pred.probability)) / 100) * circumference;
+
+      if (pred.placed) {
+        badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.textContent = 'Predicted: Placed';
+        arc.className = 'text-emerald-500 transition-all duration-500';
+      } else {
+        badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        badge.textContent = 'Predicted: Not Placed';
+        arc.className = 'text-rose-500 transition-all duration-500';
+      }
+      document.getElementById('predProbText').textContent = `${pred.probability}%`;
+      document.getElementById('predSalaryLpa').textContent = `${pred.predicted_salary_lpa} LPA`;
+      document.getElementById('predSalaryRange').textContent = `Range: ${pred.salary_range_lpa[0]} – ${pred.salary_range_lpa[1]} LPA`;
+      document.getElementById('predMeta').textContent = `LR baseline: ${pred.baseline_probability}%`;
+
+      document.getElementById('gapScopeLabel').textContent = `${gap.benchmark_scope} (${gap.benchmark_sample_size} placed peers)`;
+      document.getElementById('gapReadinessBadge').textContent = `Readiness: ${gap.readiness_score}/100`;
+      document.getElementById('gapSkillsRow').innerHTML =
+        gap.matched_skills.map(s => `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">✓ ${s}</span>`).join('') +
+        gap.missing_skills.map(s => `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">+ Missing: ${s}</span>`).join('');
+
+      document.getElementById('gapMetricsGrid').innerHTML = gap.metric_gaps.slice(0, 4).map(m => `
+        <div class="p-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <div class="text-[10px] text-slate-500">${m.label}</div>
+          <div class="font-bold">${m.candidate_value} <span class="text-[10px] font-normal text-slate-400">/ avg ${m.benchmark_mean}</span></div>
+          <div class="text-[10px] font-semibold ${m.status === 'gap' ? 'text-rose-600' : 'text-emerald-600'}">${m.delta >= 0 ? '+' : ''}${m.delta}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('gapActionsList').innerHTML = gap.prioritized_actions.length
+        ? gap.prioritized_actions.map(a => `<li><span class="font-semibold text-indigo-600">[${a.priority}]</span> ${a.recommendation}</li>`).join('')
+        : '<li class="text-emerald-600 font-semibold">Candidate meets or exceeds all benchmark criteria.</li>';
+    }
+
+    // DSA Search
+    function quickSearch(q) { document.getElementById('searchInput').value = q; runSearch(); }
+
+    function renderResultCards(containerId, results, isTfidf) {
+      const el = document.getElementById(containerId);
+      if (!results.length) { el.innerHTML = '<div class="text-xs text-slate-500 py-6 text-center">No matching candidates found.</div>'; return; }
+      el.innerHTML = results.map((r, idx) => `
+        <div class="rounded-xl bg-white border border-slate-200 dark:bg-slate-950/80 dark:border-slate-800 p-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-xs font-semibold text-slate-900 dark:text-white">#${idx + 1} ${r.title}</div>
+            <span class="shrink-0 text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${isTfidf ? `TF-IDF ${r.score.toFixed(4)}` : `${r.matched_distinct} terms (${r.score})`}</span>
+          </div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">${r.content}</p>
+        </div>
+      `).join('');
+    }
+
+    async function runSearch(e) {
+      if (e) e.preventDefault();
+      const q = document.getElementById('searchInput').value.trim();
+      const stop = document.getElementById('stopwordToggle').checked;
+      const branch = document.getElementById('searchBranch').value;
+      const tier = document.getElementById('searchTier').value;
+      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&filter_stopwords=${stop}&branch=${encodeURIComponent(branch)}&college_tier=${encodeURIComponent(tier)}&limit=6`);
+      const data = await res.json();
+      document.getElementById('tokenPills').innerHTML = data.tokens.map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">${t}</span>`).join('');
+      document.getElementById('tfidfHits').textContent = `${data.tfidf.total_hits} hits`;
+      document.getElementById('tfidfLatency').textContent = `${data.tfidf.time_ms} ms`;
+      document.getElementById('kwHits').textContent = `${data.keyword.total_hits} hits`;
+      document.getElementById('kwLatency').textContent = `${data.keyword.time_ms} ms`;
+      renderResultCards('tfidfResults', data.tfidf.results, true);
+      renderResultCards('kwResults', data.keyword.results, false);
+    }
+
+    // SQL Lab
+    function setSampleSQL(key) { document.getElementById('sqlInput').value = SAMPLE_SQL[key]; executeSQL(); }
+
+    async function executeSQL() {
+      const errBox = document.getElementById('sqlError');
+      errBox.classList.add('hidden');
+      const res = await fetch('/api/sql', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: document.getElementById('sqlInput').value })
+      });
+      const data = await res.json();
+      if (!res.ok) { errBox.textContent = data.detail; errBox.classList.remove('hidden'); return; }
+      document.getElementById('sqlRowMeta').textContent = `${data.row_count} row(s)`;
+      document.getElementById('sqlTableHead').innerHTML = `<tr>${data.columns.map(c => `<th class="px-3 py-2 font-semibold">${c}</th>`).join('')}</tr>`;
+      document.getElementById('sqlTableBody').innerHTML = data.rows.map(r =>
+        `<tr class="odd:bg-white even:bg-slate-50/70 dark:odd:bg-slate-950/60 dark:even:bg-slate-900/40">${data.columns.map(c => `<td class="px-3 py-1.5 font-mono text-[11px]">${r[c] ?? 'NULL'}</td>`).join('')}</tr>`
+      ).join('');
+    }
+
+    // AI Chat & Agent
+    async function sendAiChat(e) {
+      e.preventDefault();
+      const res = await fetch('/api/ai/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: document.getElementById('aiChatInput').value,
+          hf_token: document.getElementById('hfTokenInput').value || null,
+          hf_model: document.getElementById('hfModelInput').value || null,
+        })
+      });
+      const data = await res.json();
+      document.getElementById('aiProviderBadge').textContent = `${data.provider} (${data.model})`;
+      document.getElementById('aiChatOutput').textContent = data.reply;
+      loadSystemLogs();
+    }
+
+    async function runAgentTask(e) {
+      e.preventDefault();
+      const res = await fetch('/api/agent/run', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          goal: document.getElementById('agentGoalInput').value,
+          hf_token: document.getElementById('hfTokenInput').value || null,
+          hf_model: document.getElementById('hfModelInput').value || null,
+        })
+      });
+      const data = await res.json();
+      document.getElementById('agentProviderBadge').textContent = `${data.provider} • ${data.trace.length} steps`;
+      document.getElementById('agentTraceBox').innerHTML = data.trace.map(t => `
+        <div class="p-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px]">
+          <div class="flex justify-between font-semibold">
+            <span class="font-mono text-indigo-600">Step ${t.step}: ${t.tool}</span>
+            <span class="${t.status === 'ok' ? 'text-emerald-600' : 'text-rose-600'}">${t.status} (${t.duration_ms} ms)</span>
+          </div>
+          <div class="text-slate-600 dark:text-slate-400 mt-0.5">${t.output_summary}</div>
+        </div>
+      `).join('');
+      document.getElementById('agentFinalBox').textContent = data.final_answer;
+      loadSystemLogs();
+    }
+
+    // Exports & Logs
+    function downloadExport(fmt) {
+      window.location.href = `/api/export/${fmt}?${getFilterQueryString()}`;
+      setTimeout(loadSystemLogs, 600);
+    }
+
+    async function loadSystemLogs() {
+      const res = await fetch('/api/logs?limit=30');
+      const data = await res.json();
+      document.getElementById('logsTableBody').innerHTML = (data.logs || []).map(l => `
+        <tr>
+          <td class="px-3 py-1.5 font-mono text-[11px] text-slate-400">${l.timestamp.slice(0, 19).replace('T', ' ')}</td>
+          <td class="px-3 py-1.5"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-[10px]">${l.category}</span></td>
+          <td class="px-3 py-1.5 font-mono text-[11px]">${l.action}</td>
+          <td class="px-3 py-1.5 text-slate-600 dark:text-slate-300">${l.details}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function rebuildIndex() {
+      const res = await fetch('/api/reindex', { method: 'POST' });
+      const data = await res.json();
+      const s = document.getElementById('reindexStatus');
+      s.textContent = `Reindexed ${data.index_stats.total_docs} docs (${data.index_stats.unique_terms} terms)`;
+      s.classList.remove('hidden');
+      setTimeout(() => s.classList.add('hidden'), 3500);
+      loadSystemLogs();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      updateThemeButton();
+      await loadAnalytics();
+      await Promise.all([loadQualityAndVersions(), runPredictAndGap(), runSearch(), executeSQL(), loadSystemLogs()]);
+    });
+  </script>
+</body>
+</html>
